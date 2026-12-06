@@ -17,13 +17,13 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -39,7 +39,12 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*Info.plist|BUILD (SUCCEEDED|FAILED)" || true
-          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/xcodebuild.log"
+          if ! grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/xcodebuild.log"; then
+            # Publica los errores como anotaciones para verlos en el resumen de la ejecución.
+            grep -E "error:|fatal|Could not resolve|failed" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -25 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
+            tail -15 "$RUNNER_TEMP/xcodebuild.log" | while IFS= read -r line; do echo "::warning::${line:0:900}"; done
+            exit 1
+          fi
 
   # IPA sin firmar para instalar desde Windows con Sideloadly o AltStore y un Apple ID gratuito
   # (ellos firman la app al instalarla). No requiere secretos.
@@ -50,13 +55,13 @@ jobs:
     needs: simulator
     if: github.event_name != 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -74,7 +79,12 @@ jobs:
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
-          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/xcodebuild.log"
+          if ! grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/xcodebuild.log"; then
+            # Publica los errores como anotaciones para verlos en el resumen de la ejecución.
+            grep -E "error:|fatal|Could not resolve|failed" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -25 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
+            tail -15 "$RUNNER_TEMP/xcodebuild.log" | while IFS= read -r line; do echo "::warning::${line:0:900}"; done
+            exit 1
+          fi
 
       - name: Empaquetar IPA
         run: |
@@ -86,7 +96,7 @@ jobs:
           ls -la "$RUNNER_TEMP/ipa"
 
       - name: Publicar IPA sin firmar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stride-running-unsigned-ipa
           path: ${{ runner.temp }}/ipa/Stride-Running-unsigned.ipa
@@ -108,7 +118,7 @@ jobs:
             echo "::notice::Sin secretos de firma de Apple: no se genera IPA. Ver README (sección iOS)."
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_SIGNING == 'true'
 
       - uses: maxim-lobanov/setup-xcode@v1
@@ -116,7 +126,7 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: env.HAS_SIGNING == 'true'
         with:
           node-version: 22
@@ -201,7 +211,7 @@ jobs:
 
       - name: Publicar IPA
         if: env.HAS_SIGNING == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stride-running-ipa
           path: ${{ runner.temp }}/ipa/*.ipa
