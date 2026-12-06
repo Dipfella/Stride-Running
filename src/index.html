@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f8">
+<meta name="format-detection" content="telephone=no">
+<title>Stride — Registro de running</title>
+<link rel="icon" href="./favicon.png">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">↗</div><div>stride<small>RUNNING LOG</small></div></div>
+    <div class="top-actions">
+      <button class="btn" id="backupBtn">↧ Exportar Excel</button>
+      <button class="btn primary" id="newRunBtn">＋ Registrar carrera</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div><div class="eyebrow">Tu progreso, a tu ritmo</div><h1>Corre. Registra. Mejora.</h1><p>Tu espacio personal para seguir cada kilómetro.</p></div>
+    <div class="date-pill" id="todayLabel"></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><div class="stat-head">Distancia total <span class="stat-icon">↗</span></div><div class="stat-value" id="totalKm">0.0 <small>km</small></div><div class="stat-foot">Kilómetros registrados</div></div>
+    <div class="stat"><div class="stat-head">Este mes <span class="stat-icon">▦</span></div><div class="stat-value" id="monthKm">0.0 <small>km</small></div><div class="stat-foot" id="monthFoot">Distancia mensual</div></div>
+    <div class="stat"><div class="stat-head">Entrenamientos <span class="stat-icon">⌁</span></div><div class="stat-value" id="runCount">0</div><div class="stat-foot">Carreras completadas</div></div>
+    <div class="stat"><div class="stat-head">Ritmo promedio <span class="stat-icon">◷</span></div><div class="stat-value" id="avgPace">--:-- <small>/km</small></div><div class="stat-foot">Tiempo por kilómetro</div></div>
+  </section>
+
+  <section class="gps-panel" id="gpsPanel" aria-label="Seguimiento GPS">
+    <div class="gps-top">
+      <div class="gps-heading"><span class="gps-dot" id="gpsDot"></span><h2>GPS · Carrera en vivo</h2></div>
+      <span class="gps-status" id="gpsStatus" role="status" aria-live="polite">Listo para correr</span>
+    </div>
+    <div class="gps-stats">
+      <div class="gps-stat"><label>DISTANCIA</label><strong id="gpsDistance">0.00 <small>km</small></strong></div>
+      <div class="gps-stat"><label>TIEMPO</label><strong id="gpsElapsed">00:00</strong></div>
+      <div class="gps-stat"><label>RITMO</label><strong id="gpsPace">--:-- <small>/km</small></strong></div>
+    </div>
+    <div class="gps-map"><canvas id="gpsCanvas"></canvas><div class="gps-map-placeholder" id="gpsMapPlaceholder">Tu recorrido aparecerá aquí<br>cuando el GPS encuentre tu ubicación</div></div>
+    <div class="gps-recovery" id="gpsRecovery" hidden><b>Recuperamos una carrera interrumpida.</b> El tiempo cuenta hasta el último punto guardado. Puedes reanudarla, finalizarla y guardarla, o descartarla.</div>
+    <div class="gps-controls">
+      <button class="btn primary" id="gpsStart">▶ Iniciar GPS</button>
+      <button class="btn" id="gpsPause" disabled>Ⅱ Pausar</button>
+      <button class="btn" id="gpsFinish" disabled>■ Finalizar y guardar</button>
+      <button class="btn ghost" id="gpsDiscard" hidden>Descartar carrera</button>
+    </div>
+    <p class="gps-note" id="gpsNote">Permite el acceso a tu ubicación cuando se solicite.</p>
+    <div class="gps-error" id="gpsError"><span id="gpsErrorText"></span><button class="link-btn" id="gpsSettings" hidden>Abrir ajustes</button></div>
+  </section>
+  <section class="content">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>Distancia semanal</h2><span>Últimas 8 semanas</span></div>
+        <div class="chart-wrap"><canvas id="weeklyChart" aria-label="Gráfico de kilómetros por semana"></canvas></div>
+        <div class="chart-caption"><span>Kilómetros por semana</span><span id="weeklyTotal">0 km esta semana</span></div>
+      </div>
+      <div class="panel history">
+        <div class="history-header"><h2>Historial de carreras</h2><input class="search" id="searchInput" type="search" placeholder="Buscar actividad..." aria-label="Buscar actividad"></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Actividad</th><th>Distancia</th><th>Tiempo</th><th>Ritmo</th><th></th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </div>
+    <aside class="panel form-panel" id="formPanel">
+      <div class="panel-title"><h2 id="formTitle">Registrar carrera</h2><span>＋ Nueva actividad</span></div>
+      <form id="runForm" novalidate>
+        <div class="form-grid">
+          <div class="field full"><label for="runName">Nombre de la actividad</label><input id="runName" maxlength="70" placeholder="Ej. Carrera matutina" autocomplete="off"></div>
+          <div class="field"><label for="runDate">Fecha</label><input id="runDate" type="date" required></div>
+          <div class="field"><label for="runType">Tipo</label><select id="runType"><option>Carrera libre</option><option>Entrenamiento</option><option>Competencia</option><option>Caminata</option><option>Trail</option><option>Intervalos</option></select></div>
+          <div class="field"><label for="distance">Distancia (km)</label><input id="distance" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" placeholder="5.00" required></div>
+          <div class="field"><label>Duración</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input id="minutes" type="number" inputmode="numeric" min="0" max="999" placeholder="Min" required aria-label="Minutos"><input id="seconds" type="number" inputmode="numeric" min="0" max="59" placeholder="Seg" required aria-label="Segundos"></div></div>
+          <div class="field full"><label for="notes">Notas (opcional)</label><textarea id="notes" placeholder="Sensaciones, clima, recorrido..."></textarea></div>
+        </div>
+        <div class="form-actions"><div class="pace-preview">Ritmo: <strong id="pacePreview">--:-- min/km</strong></div><button class="btn primary" type="submit" id="saveBtn">Guardar carrera</button></div>
+        <button type="button" class="btn" id="cancelEditBtn" style="display:none;margin-top:10px;width:100%;justify-content:center">Cancelar edición</button>
+      </form>
+    </aside>
+  </section>
+  <footer>Stride · Tus datos se guardan solo en este dispositivo</footer>
+</div>
+
+<div class="live-bar" id="liveBar" hidden>
+  <span class="gps-dot"></span>
+  <button class="live-bar-open" id="liveBarOpen" aria-label="Ver carrera en curso">
+    <span><small>KM</small><b id="liveBarDistance">0.00</b></span>
+    <span><small>TIEMPO</small><b id="liveBarTime">0:00</b></span>
+    <span><small>RITMO</small><b id="liveBarPace">--:--</b></span>
+  </button>
+  <button class="live-bar-btn" id="liveBarPause" aria-label="Pausar">Ⅱ</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h3 id="modalTitle">Eliminar entrenamiento</h3><p>¿Seguro que deseas eliminar esta carrera? Esta acción no se puede deshacer.</p><div class="modal-actions"><button class="btn" id="modalCancel">Cancelar</button><button class="btn primary" id="modalDelete">Eliminar</button></div></div>
+</div>
+<div class="modal-backdrop" id="routeModal">
+  <div class="modal route-modal" role="dialog" aria-modal="true" aria-labelledby="routeTitle"><h3 id="routeTitle">Ruta</h3><div class="gps-map"><canvas id="routeCanvas"></canvas></div><p id="routeMeta"></p><div class="modal-actions"><button class="btn primary" id="routeClose">Cerrar</button></div></div>
+</div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stride — Registro de running</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--muted:#74808c;--line:#e5e9ed;--accent:#e85b35;--accent-dark:#c84726;--soft:#fff0eb;--green:#27865b;--shadow:0 8px 30px rgba(24,39,55,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:1180px;margin:auto;padding:28px 24px 48px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:23px;letter-spacing:-.7px}.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:white;font-size:24px}.brand small{display:block;font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-top:-4px}.top-actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:11px 15px;border-radius:12px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13px}.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #17212b12}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-dark)}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:1.6px;font-size:11px}.hero h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.5px;line-height:1.15;margin:8px 0}.hero p{margin:0;color:var(--muted)}.date-pill{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:12px;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.stat-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700}.stat-icon{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--accent);font-size:16px}.stat-value{font-size:30px;font-weight:850;letter-spacing:-1px;margin:12px 0 2px}.stat-value small{font-size:13px;color:var(--muted);letter-spacing:0;font-weight:700}.stat-foot{font-size:11px;color:var(--muted)}
+.content{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr);gap:18px;align-items:start}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.panel-title h2{font-size:17px;letter-spacing:-.3px;margin:0}.panel-title span{font-size:12px;color:var(--muted)}
+.chart-wrap{height:210px;position:relative}.chart-wrap canvas{width:100%;height:100%;display:block}.chart-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800;color:#53606d}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #e85b3518}.field textarea{resize:vertical;min-height:70px}.form-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}.pace-preview{font-size:12px;color:var(--muted)}.pace-preview strong{color:var(--accent)}
+.history{margin-top:18px}.history-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.history-header h2{margin:0;font-size:18px}.search{border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:180px;font:inherit;font-size:12px}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:570px}.table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:12px 10px;border-bottom:1px solid var(--line)}.table td{padding:14px 10px;border-bottom:1px solid #f0f2f4;font-size:12px}.table tr:last-child td{border-bottom:0}.activity{display:flex;align-items:center;gap:10px;font-weight:800}.activity-mark{width:34px;height:34px;background:var(--soft);color:var(--accent);border-radius:10px;display:grid;place-items:center}.activity small{display:block;color:var(--muted);font-weight:500}.distance{font-weight:850;font-size:14px}.tag{display:inline-block;padding:5px 8px;border-radius:7px;background:#f0f3f5;color:#65717d;font-size:10px;font-weight:800}.row-actions{display:flex;gap:5px}.icon-btn{border:0;background:transparent;color:var(--muted);padding:6px;cursor:pointer;border-radius:7px}.icon-btn:hover{background:#f2f4f6;color:var(--ink)}.empty{text-align:center;padding:32px;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17212b;color:white;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px #0002;opacity:0;pointer-events:none;transition:.25s;z-index:10}.toast.show{opacity:1}.modal-backdrop{position:fixed;inset:0;background:#0d1824a6;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal-backdrop.open{display:flex}.modal{background:#fff;border-radius:18px;padding:24px;max-width:420px;width:100%}.modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+footer{text-align:center;color:#9aa3ac;font-size:11px;margin-top:24px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}.form-panel{order:-1}}
+@media(max-width:560px){.app{padding:18px 14px 35px}.topbar{align-items:flex-start;flex-direction:column;margin-bottom:24px}.hero{align-items:flex-start;flex-direction:column}.date-pill{display:none}.stats{gap:9px}.stat{padding:15px;border-radius:14px}.stat-value{font-size:25px}.panel{padding:17px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top-actions{width:100%}.top-actions .btn{flex:1;justify-content:center}.history-header{align-items:flex-start;flex-direction:column}.search{width:100%}}
+
+.gps-panel{margin-bottom:18px;background:#17212b;color:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.gps-panel:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff12;border-radius:50%;right:-70px;top:-130px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05;pointer-events:none}
+.gps-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}
+.gps-heading{display:flex;align-items:center;gap:10px}.gps-heading h2{margin:0;font-size:17px}.gps-dot{width:10px;height:10px;border-radius:50%;background:#7d8994}.gps-dot.active{background:#58d39b;box-shadow:0 0 0 5px #58d39b22;animation:pulse 1.7s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #58d39b08}}
+.gps-status{font-size:11px;color:#aab5bf;font-weight:700}.gps-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 16px;position:relative;z-index:1}.gps-stat{border-right:1px solid #ffffff18}.gps-stat:last-child{border:0}.gps-stat label{display:block;color:#aab5bf;font-size:11px;font-weight:700;margin-bottom:5px}.gps-stat strong{font-size:clamp(23px,4vw,34px);letter-spacing:-1px;font-weight:850}.gps-stat small{font-size:12px;color:#aab5bf;letter-spacing:0}
+.gps-map{height:170px;background:#202d39;border:1px solid #ffffff12;border-radius:13px;position:relative;overflow:hidden;margin-bottom:15px}.gps-map canvas{width:100%;height:100%;display:block}.gps-map-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#83919d;font-size:12px;text-align:center;padding:20px;pointer-events:none}.gps-controls{display:flex;gap:9px;flex-wrap:wrap;position:relative;z-index:1}.gps-controls .btn{background:#2b3946;border-color:#40505e;color:#fff}.gps-controls .btn.primary{background:var(--accent);border-color:var(--accent)}.gps-controls .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}.gps-note{color:#aab5bf;font-size:11px;margin:13px 0 0;position:relative;z-index:1}.gps-error{color:#ffb6a3;font-size:12px;margin:9px 0 0;display:none}
+@media(max-width:560px){.gps-panel{padding:17px}.gps-stats{gap:7px}.gps-stat strong{font-size:24px}.gps-controls .btn{flex:1;justify-content:center}.gps-map{height:145px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">↗</div><div>stride<small>RUNNING LOG</small></div></div>
+    <div class="top-actions">
+      <button class="btn" id="backupBtn">↧ Exportar Excel</button>
+      <button class="btn primary" id="newRunBtn">＋ Registrar carrera</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div><div class="eyebrow">Tu progreso, a tu ritmo</div><h1>Corre. Registra. Mejora.</h1><p>Tu espacio personal para seguir cada kilómetro.</p></div>
+    <div class="date-pill" id="todayLabel"></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><div class="stat-head">Distancia total <span class="stat-icon">↗</span></div><div class="stat-value" id="totalKm">0.0 <small>km</small></div><div class="stat-foot">Kilómetros registrados</div></div>
+    <div class="stat"><div class="stat-head">Este mes <span class="stat-icon">▦</span></div><div class="stat-value" id="monthKm">0.0 <small>km</small></div><div class="stat-foot" id="monthFoot">Distancia mensual</div></div>
+    <div class="stat"><div class="stat-head">Entrenamientos <span class="stat-icon">⌁</span></div><div class="stat-value" id="runCount">0</div><div class="stat-foot">Carreras completadas</div></div>
+    <div class="stat"><div class="stat-head">Ritmo promedio <span class="stat-icon">◷</span></div><div class="stat-value" id="avgPace">--:-- <small>/km</small></div><div class="stat-foot">Tiempo por kilómetro</div></div>
+  </section>
+
+  <section class="gps-panel" aria-label="Seguimiento GPS">
+    <div class="gps-top">
+      <div class="gps-heading"><span class="gps-dot" id="gpsDot"></span><h2>GPS · Carrera en vivo</h2></div>
+      <span class="gps-status" id="gpsStatus">Listo para correr</span>
+    </div>
+    <div class="gps-stats">
+      <div class="gps-stat"><label>DISTANCIA</label><strong id="gpsDistance">0.00 <small>km</small></strong></div>
+      <div class="gps-stat"><label>TIEMPO</label><strong id="gpsElapsed">00:00</strong></div>
+      <div class="gps-stat"><label>RITMO</label><strong id="gpsPace">--:-- <small>/km</small></strong></div>
+    </div>
+    <div class="gps-map"><canvas id="gpsCanvas"></canvas><div class="gps-map-placeholder" id="gpsMapPlaceholder">Tu recorrido aparecerá aquí<br>cuando el GPS encuentre tu ubicación</div></div>
+    <div class="gps-controls">
+      <button class="btn primary" id="gpsStart">▶ Iniciar GPS</button>
+      <button class="btn" id="gpsPause" disabled>Ⅱ Pausar</button>
+      <button class="btn" id="gpsFinish" disabled>■ Finalizar y guardar</button>
+    </div>
+    <p class="gps-note">Permite el acceso a tu ubicación cuando el navegador lo solicite. Mantén esta página abierta mientras corres.</p>
+    <p class="gps-error" id="gpsError"></p>
+  </section>
+  <section class="content">
+    <div>
+      <div class="panel">
+        <div class="panel-title"><h2>Distancia semanal</h2><span>Últimas 8 semanas</span></div>
+        <div class="chart-wrap"><canvas id="weeklyChart" aria-label="Gráfico de kilómetros por semana"></canvas></div>
+        <div class="chart-caption"><span>Kilómetros por semana</span><span id="weeklyTotal">0 km esta semana</span></div>
+      </div>
+      <div class="panel history">
+        <div class="history-header"><h2>Historial de carreras</h2><input class="search" id="searchInput" placeholder="Buscar actividad..." aria-label="Buscar actividad"></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Actividad</th><th>Distancia</th><th>Tiempo</th><th>Ritmo</th><th></th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </div>
+    </div>
+    <aside class="panel form-panel" id="formPanel">
+      <div class="panel-title"><h2 id="formTitle">Registrar carrera</h2><span>＋ Nueva actividad</span></div>
+      <form id="runForm">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <div class="field full"><label for="runName">Nombre de la actividad</label><input id="runName" maxlength="70" placeholder="Ej. Carrera matutina"></div>
+          <div class="field"><label for="runDate">Fecha</label><input id="runDate" type="date" required></div>
+          <div class="field"><label for="runType">Tipo</label><select id="runType"><option>Carrera libre</option><option>Entrenamiento</option><option>Competencia</option><option>Caminata</option><option>Trail</option><option>Intervalos</option></select></div>
+          <div class="field"><label for="distance">Distancia (km)</label><input id="distance" type="number" min="0.01" max="1000" step="0.01" placeholder="5.00" required></div>
+          <div class="field"><label>Duración</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input id="minutes" type="number" min="0" max="999" placeholder="Min" required aria-label="Minutos"><input id="seconds" type="number" min="0" max="59" placeholder="Seg" required aria-label="Segundos"></div></div>
+          <div class="field full"><label for="notes">Notas (opcional)</label><textarea id="notes" placeholder="Sensaciones, clima, recorrido..."></textarea></div>
+        </div>
+        <div class="form-actions"><div class="pace-preview">Ritmo: <strong id="pacePreview">--:-- min/km</strong></div><button class="btn primary" type="submit" id="saveBtn">Guardar carrera</button></div>
+        <button type="button" class="btn" id="cancelEditBtn" style="display:none;margin-top:10px;width:100%;justify-content:center">Cancelar edición</button>
+      </form>
+    </aside>
+  </section>
+  <footer>Stride · Tus datos se guardan en este navegador</footer>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modal">
+  <div class="modal"><h3>Eliminar entrenamiento</h3><p>¿Seguro que deseas eliminar esta carrera? Esta acción no se puede deshacer.</p><div class="modal-actions"><button class="btn" id="modalCancel">Cancelar</button><button class="btn primary" id="modalDelete">Eliminar</button></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'stride_running_records_v1';
+  let runs = loadRuns(), deleteTarget = null;
+  const today = new Date();
+  $('todayLabel').textContent = today.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('runDate').value = localDateString(today);
+  function localDateString(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+  function loadRuns(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}}
+  function saveRuns(){localStorage.setItem(STORAGE_KEY,JSON.stringify(runs))}
+  function durationSec(r){return Number(r.minutes)*60+Number(r.seconds)}
+  function paceSec(r){return r.distance>0?durationSec(r)/r.distance:0}
+  function formatTime(sec){if(!Number.isFinite(sec)||sec<0)return '--:--';sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`}
+  function formatDuration(sec){return formatTime(sec)}
+  function fmtKm(n){return Number(n||0).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:2})}
+  function weekStart(date){const d=new Date(date+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d}
+  function weekKey(d){return localDateString(d)}
+  function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2600)}
+  function render(){
+    const total=runs.reduce((s,r)=>s+Number(r.distance),0);
+    const now=new Date(), month=now.getMonth(),year=now.getFullYear();
+    const monthRuns=runs.filter(r=>{const d=new Date(r.date+'T12:00:00');return d.getMonth()===month&&d.getFullYear()===year});
+    const monthKm=monthRuns.reduce((s,r)=>s+Number(r.distance),0);
+    const seconds=runs.reduce((s,r)=>s+durationSec(r),0);
+    $('totalKm').innerHTML=`${fmtKm(total)} <small>km</small>`;$('monthKm').innerHTML=`${fmtKm(monthKm)} <small>km</small>`;
+    $('runCount').textContent=runs.length;$('avgPace').innerHTML=`${runs.length?formatTime(seconds/(total||1)):'--:--'} <small>/km</small>`;
+    $('monthFoot').textContent=now.toLocaleDateString('es-CO',{month:'long',year:'numeric'});
+    renderChart();renderHistory();
+  }
+  function renderHistory(){
+    const q=$('searchInput').value.toLowerCase().trim();
+    const data=[...runs].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).filter(r=>(r.name+' '+r.type+' '+r.date+' '+(r.notes||'')).toLowerCase().includes(q));
+    const body=$('historyBody');
+    if(!data.length){body.innerHTML=`<tr><td colspan="5"><div class="empty"><b>${runs.length?'No hay resultados':'Aún no hay carreras'}</b>${runs.length?'Prueba con otra búsqueda':'Registra tu primera actividad para empezar a ver tu progreso'}</div></td></tr>`;return}
+    body.innerHTML=data.map(r=>`<tr>
+      <td><div class="activity"><div class="activity-mark">↗</div><div>${escapeHtml(r.name||r.type)}<small>${new Date(r.date+'T12:00:00').toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'})}</small></div></div></td>
+      <td class="distance">${fmtKm(r.distance)} km</td><td>${formatDuration(durationSec(r))}</td><td><span class="tag">${formatTime(paceSec(r))}/km</span></td>
+      <td><div class="row-actions"><button class="icon-btn" title="Editar" aria-label="Editar" data-edit="${r.id}">✎</button><button class="icon-btn" title="Eliminar" aria-label="Eliminar" data-delete="${r.id}">×</button></div></td></tr>`).join('');
+    body.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editRun(b.dataset.edit)));
+    body.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>confirmDelete(b.dataset.delete)));
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function renderChart(){
+    const canvas=$('weeklyChart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    canvas.width=Math.max(300,rect.width)*dpr;canvas.height=Math.max(160,rect.height)*dpr;ctx.scale(dpr,dpr);
+    const w=canvas.width/dpr,h=canvas.height/dpr,p={l:34,r:10,t:12,b:28},cw=w-p.l-p.r,ch=h-p.t-p.b;
+    const current=weekStart(localDateString(new Date())),weeks=[];
+    for(let i=7;i>=0;i--){const d=new Date(current);d.setDate(d.getDate()-7*i);weeks.push(d)}
+    const values=weeks.map(d=>{const key=weekKey(d);return runs.filter(r=>weekKey(weekStart(r.date))===key).reduce((s,r)=>s+Number(r.distance),0)});
+    const max=Math.max(5,Math.ceil(Math.max(...values,0)/5)*5),ticks=4;
+    ctx.clearRect(0,0,w,h);ctx.font='11px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let i=0;i<=ticks;i++){const v=max*i/ticks,y=p.t+ch-(v/max)*ch;ctx.strokeStyle='#edf0f3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillStyle='#89939d';ctx.fillText(Number.isInteger(v)?v:v.toFixed(1),p.l-8,y)}
+    const step=cw/8,bw=Math.min(28,step*.55);
+    values.forEach((v,i)=>{const x=p.l+i*step+(step-bw)/2,barH=v/max*ch,y=p.t+ch-barH;ctx.fillStyle=i===7?'#e85b35':'#f4b09c';roundRect(ctx,x,y,bw,Math.max(2,barH),6);ctx.fill();ctx.fillStyle='#89939d';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(weeks[i].toLocaleDateString('es-CO',{day:'2-digit',month:'short'}),x+bw/2,p.t+ch+9)});
+    const weekTotal=values[7];$('weeklyTotal').textContent=`${fmtKm(weekTotal)} km esta semana`;
+  }
+  function roundRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function resetForm(){ $('runForm').reset();$('editId').value='';$('runDate').value=localDateString(new Date());$('formTitle').textContent='Registrar carrera';$('saveBtn').textContent='Guardar carrera';$('cancelEditBtn').style.display='none';$('runDate').focus();updatePace()}
+  function updatePace(){const d=Number($('distance').value),m=Number($('minutes').value),s=Number($('seconds').value);$('pacePreview').textContent=d>0&&Number.isFinite(m)&&Number.isFinite(s)?formatTime((m*60+s)/d)+' min/km':'--:-- min/km'}
+  ['distance','minutes','seconds'].forEach(id=>$(id).addEventListener('input',updatePace));
+  $('runForm').addEventListener('submit',e=>{
+    e.preventDefault();const distance=Number($('distance').value),minutes=Number($('minutes').value),seconds=Number($('seconds').value);
+    if(distance<=0||minutes<0||seconds<0||seconds>59||(!minutes&&!seconds)){showToast('Revisa la distancia y duración');return}
+    const editId=$('editId').value;
+    const record={id:editId||String(Date.now()),name:$('runName').value.trim()||$('runType').value,date:$('runDate').value,type:$('runType').value,distance,minutes,seconds,notes:$('notes').value.trim(),createdAt:editId?(runs.find(r=>r.id===editId)?.createdAt||Date.now()):Date.now()};
+    if(editId)runs=runs.map(r=>r.id===editId?record:r);else runs.push(record);
+    saveRuns();render();resetForm();showToast(editId?'Carrera actualizada':'Carrera guardada');
+  });
+  function editRun(id){const r=runs.find(x=>x.id===id);if(!r)return;$('editId').value=r.id;$('runName').value=r.name;$('runDate').value=r.date;$('runType').value=r.type;$('distance').value=r.distance;$('minutes').value=r.minutes;$('seconds').value=r.seconds;$('notes').value=r.notes||'';$('formTitle').textContent='Editar carrera';$('saveBtn').textContent='Guardar cambios';$('cancelEditBtn').style.display='block';updatePace();$('formPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+  $('cancelEditBtn').addEventListener('click',resetForm);
+  function confirmDelete(id){deleteTarget=id;$('modal').classList.add('open')}
+  $('modalCancel').addEventListener('click',()=>{$('modal').classList.remove('open');deleteTarget=null});
+  $('modalDelete').addEventListener('click',()=>{if(deleteTarget){runs=runs.filter(r=>r.id!==deleteTarget);saveRuns();render();if($('editId').value===deleteTarget)resetForm();showToast('Carrera eliminada')}$('modal').classList.remove('open');deleteTarget=null});
+  $('searchInput').addEventListener('input',renderHistory);
+  $('newRunBtn').addEventListener('click',()=>{resetForm();$('formPanel').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('backupBtn').addEventListener('click',exportExcel);
+  function exportExcel(){
+    if(!runs.length){showToast('Registra una carrera antes de exportar');return}
+    if(!window.XLSX){showToast('Para exportar Excel, abre la app con conexión a internet');return}
+    const sorted=[...runs].sort((a,b)=>a.date.localeCompare(b.date));
+    const rows=sorted.map(r=>({Fecha:r.date,Actividad:r.name,Tipo:r.type,Distancia_km:Number(r.distance),Duracion:formatDuration(durationSec(r)),Duracion_segundos:durationSec(r),Ritmo_min_km:formatTime(paceSec(r)),Observaciones:r.notes||''}));
+    const monthly={};sorted.forEach(r=>{const key=r.date.slice(0,7);monthly[key]??={Mes:key,Entrenamientos:0,Kilometros:0,Tiempo_segundos:0};monthly[key].Entrenamientos++;monthly[key].Kilometros+=Number(r.distance);monthly[key].Tiempo_segundos+=durationSec(r)});
+    const summary=Object.values(monthly).map(m=>({...m,Kilometros:Number(m.Kilometros.toFixed(2)),Tiempo_total:formatDuration(m.Tiempo_segundos),Ritmo_promedio:formatTime(m.Tiempo_segundos/(m.Kilometros||1))}));const wb=XLSX.utils.book_new();
+    const ws1=XLSX.utils.json_to_sheet(rows),ws2=XLSX.utils.json_to_sheet(summary);
+    ws1['!cols']=[{wch:13},{wch:28},{wch:18},{wch:15},{wch:14},{wch:18},{wch:16},{wch:40}];ws2['!cols']=[{wch:12},{wch:16},{wch:14},{wch:20},{wch:16},{wch:16}];
+    XLSX.utils.book_append_sheet(wb,ws1,'Entrenamientos');XLSX.utils.book_append_sheet(wb,ws2,'Resumen mensual');
+    XLSX.writeFile(wb,'Stride_mis_entrenamientos.xlsx');showToast('Excel descargado');
+  }
+
+  // Seguimiento GPS: calcula la distancia a partir de puntos de ubicación.
+  let gpsWatchId=null, gpsState='idle', gpsPoints=[], gpsDistanceMeters=0;
+  let gpsStartedAt=0, gpsElapsedBeforePause=0, gpsTick=null, gpsLastPoint=null;
+  const gpsCanvas=$('gpsCanvas');
+  function gpsElapsed(){return gpsElapsedBeforePause+(gpsState==='running'?Math.max(0,Date.now()-gpsStartedAt):0)}
+  function gpsFormatElapsed(ms){return formatTime(Math.floor(ms/1000))}
+  function gpsSetState(state){
+    gpsState=state;$('gpsDot').classList.toggle('active',state==='running');
+    $('gpsStart').disabled=state==='running';$('gpsPause').disabled=state==='idle'||state==='finished';
+    $('gpsFinish').disabled=state==='idle'||state==='finished';
+    $('gpsPause').textContent=state==='paused'?'▶ Reanudar':'Ⅱ Pausar';
+    $('gpsStatus').textContent=state==='running'?'Grabando recorrido':state==='paused'?'Entrenamiento pausado':state==='finished'?'Carrera guardada':'Listo para correr';
+  }
+  function gpsUpdateStats(){
+    $('gpsDistance').innerHTML=`${(gpsDistanceMeters/1000).toFixed(2)} <small>km</small>`;
+    $('gpsElapsed').textContent=gpsFormatElapsed(gpsElapsed());
+    const pace=gpsDistanceMeters>20?gpsElapsed()/1000/(gpsDistanceMeters/1000):0;
+    $('gpsPace').innerHTML=`${pace?formatTime(pace):'--:--'} <small>/km</small>`;
+  }
+  function gpsDistance(a,b){
+    const rad=x=>x*Math.PI/180,R=6371000;
+    const dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
+    const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+    return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+  }
+  function gpsResizeCanvas(){
+    const rect=gpsCanvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    gpsCanvas.width=Math.max(250,rect.width)*dpr;gpsCanvas.height=Math.max(120,rect.height)*dpr;
+    gpsDraw();
+  }
+  function gpsDraw(){
+    const ctx=gpsCanvas.getContext('2d'),dpr=window.devicePixelRatio||1,w=gpsCanvas.width/dpr,h=gpsCanvas.height/dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    // subtle map-like grid
+    ctx.strokeStyle='#ffffff0b';ctx.lineWidth=1;
+    for(let x=0;x<w;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+    for(let y=0;y<h;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+    if(!gpsPoints.length)return;
+    const lats=gpsPoints.map(p=>p.lat),lons=gpsPoints.map(p=>p.lon);
+    let minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+    if(maxLat-minLat<0.00008){minLat-=.00004;maxLat+=.00004}
+    if(maxLon-minLon<.00008){minLon-=.00004;maxLon+=.00004}
+    const pad=24,scaleX=(w-pad*2)/(maxLon-minLon),scaleY=(h-pad*2)/(maxLat-minLat),scale=Math.min(scaleX,scaleY);
+    const cx=(minLon+maxLon)/2,cy=(minLat+maxLat)/2;
+    const xy=p=>({x:w/2+(p.lon-cx)*scale,y:h/2-(p.lat-cy)*scale});
+    ctx.beginPath();gpsPoints.forEach((p,i)=>{const q=xy(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});
+    ctx.strokeStyle='#e85b35';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    const first=xy(gpsPoints[0]),last=xy(gpsPoints[gpsPoints.length-1]);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(first.x,first.y,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e85b35';ctx.beginPath();ctx.arc(first.x,first.y,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#58d39b';ctx.beginPath();ctx.arc(last.x,last.y,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    $('gpsMapPlaceholder').style.display='none';
+  }
+  function gpsShowError(message){const el=$('gpsError');el.textContent=message;el.style.display='block'}
+  function gpsClearError(){$('gpsError').textContent='';$('gpsError').style.display='none'}
+  function gpsOnPosition(position){
+    const c=position.coords,point={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,time:position.timestamp||Date.now()};
+    // Ignore inaccurate readings; prevent impossible jumps and tiny GPS drift.
+    if(c.accuracy>45){$('gpsStatus').textContent='Señal GPS débil, buscando mayor precisión';return}
+    if(gpsLastPoint){
+      const meters=gpsDistance(gpsLastPoint,point),elapsed=Math.max(1,(point.time-gpsLastPoint.time)/1000);
+      if(meters<3)return;
+      if(meters/elapsed>8.5){gpsLastPoint=point;return}
+      gpsDistanceMeters+=meters;
+    }
+    gpsLastPoint=point;gpsPoints.push(point);gpsUpdateStats();gpsDraw();
+    $('gpsStatus').textContent=`GPS conectado · precisión ±${Math.round(c.accuracy)} m`;
+  }
+  function gpsStart(){
+    gpsClearError();
+    if(!('geolocation' in navigator)){gpsShowError('Este navegador no permite acceder al GPS.');return}
+    if(!window.isSecureContext){gpsShowError('El GPS requiere una conexión segura (HTTPS) o abrir la app desde localhost.');return}
+    if(gpsState==='paused'){
+      gpsStartedAt=Date.now();gpsSetState('running');gpsWatchId=navigator.geolocation.watchPosition(gpsOnPosition,gpsOnError,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});return
+    }
+    if(gpsState==='idle'||gpsState==='finished'){
+      gpsPoints=[];gpsDistanceMeters=0;gpsElapsedBeforePause=0;gpsLastPoint=null;gpsStartedAt=Date.now();
+      gpsMapReset();gpsSetState('running');gpsUpdateStats();
+      gpsWatchId=navigator.geolocation.watchPosition(gpsOnPosition,gpsOnError,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+      gpsTick=setInterval(gpsUpdateStats,1000);
+    }
+  }
+  function gpsOnError(err){
+    const messages={1:'Permiso de ubicación denegado. Activa la ubicación para este sitio en los ajustes del navegador.',2:'No se pudo obtener la ubicación. Comprueba que el GPS esté activado y vuelve a intentarlo.',3:'El GPS tardó demasiado en responder. Sigue intentando o revisa la señal.'};
+    gpsShowError(messages[err.code]||'No fue posible obtener la ubicación.');
+  }
+  function gpsPause(){
+    if(gpsState==='running'){
+      gpsElapsedBeforePause+=Date.now()-gpsStartedAt;if(gpsWatchId!==null)navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;gpsSetState('paused');gpsUpdateStats();
+    }else if(gpsState==='paused'){gpsStart()}
+  }
+  function gpsMapReset(){gpsCanvas.getContext('2d').clearRect(0,0,gpsCanvas.width,gpsCanvas.height);$('gpsMapPlaceholder').style.display='grid';gpsResizeCanvas()}
+  function gpsFinish(){
+    if(gpsState!=='running'&&gpsState!=='paused')return;
+    if(gpsState==='running')gpsElapsedBeforePause+=Date.now()-gpsStartedAt;
+    if(gpsWatchId!==null)navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;clearInterval(gpsTick);gpsTick=null;
+    const distance=gpsDistanceMeters/1000,elapsed=Math.round(gpsElapsedBeforePause/1000);
+    if(distance<0.05){gpsSetState('idle');gpsShowError('Recorrido demasiado corto para guardarlo. Corre al menos 50 metros y vuelve a finalizar.');gpsUpdateStats();return}
+    const mins=Math.floor(elapsed/60),secs=elapsed%60,now=new Date();
+    const record={id:String(Date.now()),name:'Carrera GPS',date:localDateString(now),type:'Carrera GPS',distance:Number(distance.toFixed(3)),minutes:mins,seconds:secs,notes:`Registrada con GPS · ${gpsPoints.length} puntos de recorrido`,createdAt:Date.now()};
+    runs.push(record);saveRuns();render();gpsSetState('finished');gpsUpdateStats();showToast(`Carrera GPS guardada · ${distance.toFixed(2)} km`);
+  }
+  $('gpsStart').addEventListener('click',gpsStart);$('gpsPause').addEventListener('click',gpsPause);$('gpsFinish').addEventListener('click',gpsFinish);
+  gpsResizeCanvas();gpsSetState('idle');gpsUpdateStats();
+
+  window.addEventListener('resize',()=>{clearTimeout(window.chartTimer);window.chartTimer=setTimeout(renderChart,120)});
+  render();
+})();
+</script>
+</body>
+</html>

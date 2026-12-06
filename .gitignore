@@ -1,0 +1,34 @@
+node_modules/
+www/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+*.keystore
+*.jks
+keystore.properties
+
+# iOS
+ios/App/build/
+ios/App/DerivedData/
+ios/App/Pods/
+ios/DerivedData/
+xcuserdata/
+*.ipa
+*.p12
+*.mobileprovision
+
+# Secretos
+.env
+.env.*
+
+# Configuración local de herramientas
+.claude/

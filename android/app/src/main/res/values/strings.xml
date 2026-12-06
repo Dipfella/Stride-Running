@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stride Running</string>
+    <string name="title_activity_main">Stride Running</string>
+    <string name="package_name">com.stride.running</string>
+    <string name="custom_url_scheme">com.stride.running</string>
+    <!-- Notificación del servicio de ubicación (@capacitor-community/background-geolocation) -->
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_stat_stride</string>
+    <string name="capacitor_background_geolocation_notification_color">#E85B35</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Seguimiento de carreras</string>
+</resources>
