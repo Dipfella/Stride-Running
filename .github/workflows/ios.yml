@@ -94,6 +94,17 @@ jobs:
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
           cd "$RUNNER_TEMP/ipa" && zip -qry Stride-Running-unsigned.ipa Payload
           ls -la "$RUNNER_TEMP/ipa"
+          # Verificación: la app debe incluir los frameworks dinámicos y la web compilada.
+          APPDIR="Payload/App.app"
+          echo "::notice::IPA $(du -h Stride-Running-unsigned.ipa | cut -f1) · App.app $(du -sh "$APPDIR" | cut -f1)"
+          echo "::notice::Frameworks: $(ls "$APPDIR/Frameworks" 2>/dev/null | tr '\n' ' ')"
+          echo "::notice::Web: $(ls "$APPDIR/public" | tr '\n' ' ')"
+          echo "::notice::Bibliotecas enlazadas: $(otool -L "$APPDIR/App" | tail -n +2 | awk '{print $1}' | grep -v '^/usr/lib\|^/System' | tr '\n' ' ')"
+          test -f "$APPDIR/public/index.html"
+          for LIB in $(otool -L "$APPDIR/App" | awk '/@rpath/{print $1}'); do
+            NAME=$(echo "$LIB" | sed 's#@rpath/##')
+            test -e "$APPDIR/Frameworks/$NAME" || { echo "::error::Falta $NAME en Frameworks"; exit 1; }
+          done
 
       - name: Publicar IPA sin firmar
         uses: actions/upload-artifact@v7
