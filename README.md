@@ -2,7 +2,7 @@
 
 Aplicación de running con registro manual, **seguimiento GPS en segundo plano**, historial, estadísticas,
 gráficas y exportación a Excel. Una sola base de código (TypeScript + HTML + CSS) empaquetada con
-**Capacitor 8** para Android e iOS.
+**Capacitor 8.6** para Android e iOS.
 
 ## Funcionalidades
 
